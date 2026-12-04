@@ -42,7 +42,7 @@ a {
   color: inherit;
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
-  transition: color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
 a:hover {
@@ -222,15 +222,12 @@ nav a:not(.nav-github):hover {
   background: var(--paper-bright);
   padding: 9px 18px;
   border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .nav-github:hover {
   color: var(--paper-bright);
   background: var(--blue);
   border-color: var(--blue);
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
 }
 
 /* Eyebrow */
@@ -326,27 +323,21 @@ h1 > span {
   color: var(--paper-bright);
   background: var(--blue);
   border-color: var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .primary:hover {
   color: var(--paper-bright);
   background: var(--blue-deep);
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 var(--ink);
 }
 
 .ghost {
   color: var(--ink);
   background: var(--paper-bright);
-  box-shadow: 4px 4px 0 rgba(20, 38, 37, 0.2);
 }
 
 .ghost:hover {
   color: var(--ink);
   background: var(--mint);
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .text-link {
@@ -441,7 +432,6 @@ h1 > span {
   background: var(--blue);
   border: 2px solid var(--ink);
   border-radius: 10px;
-  box-shadow: 12px 12px 0 var(--ink);
   overflow: hidden;
   color: var(--paper-bright);
 }
@@ -503,7 +493,6 @@ h1 > span {
   top: 22%;
   transform: rotate(-9deg);
   color: var(--paper-bright);
-  filter: drop-shadow(8px 10px 0 rgba(20, 38, 37, 0.45));
 }
 
 .hero-arrow {
@@ -713,7 +702,6 @@ h1 > span {
   background: var(--paper-bright);
   border: 2px solid var(--ink);
   border-radius: 6px;
-  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .feature-top {
@@ -886,7 +874,6 @@ h1 > span {
   border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--paper-bright);
-  box-shadow: 10px 10px 0 var(--blue);
   overflow: hidden;
 }
 
@@ -1171,7 +1158,6 @@ h1 > span {
   text-decoration: none;
   border: 2px solid var(--ink);
   border-radius: 6px;
-  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .start-card.dark {
@@ -1182,8 +1168,7 @@ h1 > span {
 .start-card.dark:hover {
   background: var(--ink-soft);
   color: var(--paper-bright);
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--blue);
+  border-color: var(--blue);
 }
 
 .start-card.dark .start-eyebrow {
@@ -1198,8 +1183,6 @@ h1 > span {
 .start-card.cobalt:hover {
   background: var(--blue-deep);
   color: var(--paper-bright);
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--ink);
 }
 
 .start-card.cobalt .start-eyebrow {
@@ -1319,7 +1302,6 @@ h1 > span {
   background: var(--paper-bright);
   border: 2px solid var(--ink);
   border-radius: 8px;
-  box-shadow: 10px 10px 0 var(--ink);
   padding: 40px;
 }
 
@@ -1430,7 +1412,6 @@ h1 > span {
   }
   .hero-art {
     aspect-ratio: 1.1;
-    box-shadow: 7px 7px 0 var(--ink);
   }
   .giant {
     width: 40%;
