@@ -1,45 +1,557 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
-import { ArrowUpRight, ArrowDown, Plus, Asterisk, Plug, Network, Sparkles, PanelsTopLeft, Wallet, MessagesSquare, ShieldCheck } from '@lucide/astro';
+import {
+  ArrowUpRight,
+  ArrowDown,
+  Plus,
+  Asterisk,
+  Plug,
+  Network,
+  Sparkles,
+  ShieldCheck,
+  Wallet,
+  MessagesSquare,
+  Gamepad2,
+  BookOpen,
+} from '@lucide/astro';
+
 const repo = 'https://github.com/tamaina/misskey-a';
-const release = `${repo}/releases/tag/9000.0.0-beta.4`;
-const changes = `${repo}/blob/9000.0.0-beta.4/CHANGELOG.md`;
-const currentChanges = `${repo}/blob/31f01db50b1cbe4e9211cb03b249662b8ab61141/CHANGELOG.md`;
+const tag = '9000.0.0-beta.25';
+const tagSha = '9b563cdc19567ccd7693e3d26b9e68d791c8b03b';
+const release = `${repo}/releases/tag/${tag}`;
+const changes = `${repo}/blob/${tag}/CHANGELOG.md`;
+const currentChanges = `${repo}/blob/${tagSha}/CHANGELOG.md`;
+const contributing = `${repo}/blob/${tag}/CONTRIBUTING.md`;
+
 const features = [
- ['01','MCP で、外部ツールとつながる。','管理者が有効化すると、トークンの権限に沿って API を検出・呼び出し。メンションや返信などのイベント購読と、永続化された送信キューにも対応します。','MCP / OAuth・CIMD',Plug],
- ['02','ActivityPub の配送を、軽量に。','対応する相手には Ed25519 で署名。複数の公開鍵や受信時の鍵再取得に対応し、従来の RSA 鍵との互換性も維持しています。','Ed25519 / #16・#18・#19',Network],
- ['03','サーバーを越えて、装いも。','Tempura からアバターデコレーション連合の実装を移植。リモートユーザーのアバターデコレーションも反映されるようになります。','アバターデコレーション / #191',Sparkles],
- ['04','共有から投稿へ、クリップをデッキへ。','PWA に共有したファイルを投稿フォームへ引き継ぎ。デッキにはクリップ列を追加し、集めたノートをいつものタイムラインと並べて読めます。','PWA・デッキ / #17・#162',PanelsTopLeft]
+  [
+    '01',
+    'MCP で、外部ツールとつながる。',
+    '管理者が有効化すると、トークン権限に沿って API を検出・呼び出し。権限別ツール分割（#246）と説明の簡潔化（#252）でトークン消費を抑え、通知・受信チャット購読（#222）や永続送信キューにも対応します。',
+    'MCP / OAuth・CIMD',
+    Plug,
+  ],
+  [
+    '02',
+    'ActivityPub の配送を、軽量に。',
+    '対応サーバーには Ed25519 で署名し、複数公開鍵や受信時の鍵再取得に対応しつつ従来の RSA 鍵との互換性を維持。配送既定レートを引き上げ（#197）、IPv6 の HTTP プロキシにも対応しています。',
+    'Ed25519 / #16・#18・#19・#197',
+    Network,
+  ],
+  [
+    '03',
+    '本人確認とセッション管理を刷新。',
+    '重要なアカウント操作の本人確認ダイアログを共通化し、利用可能ならパスキー・セキュリティキーを初期選択（#387）。独立パスキー MFA、ブラウザーセッション管理、トークン有効期限指定（#188）と復旧コード修正（#146）を搭載しました。',
+    'Security & Auth / #188・#146',
+    ShieldCheck,
+  ],
+  [
+    '04',
+    '日々の体験を、細部まで磨く。',
+    'Tempura 移植のリモートアバターデコレーション連合（#191）、PWA 共有ファイル引き継ぎ・デッキのクリップ列（#17・#162）、手動表示したセンシティブメディアの自動再ぼかし（#377・#378）、Mi9k 既定ロゴ刷新（#231）を収録。',
+    'Client & UX / #191・#17・#162・#377',
+    Sparkles,
+  ],
+];
+
+const beta25Notes = [
+  {
+    label: 'MCP & 購読精度',
+    text: '自分の返信・メンションを自身の MCP イベント購読から除外（#215）。解除・期限切れ購読が上限に残り続ける問題も修正（#239）。',
+    href: `${repo}/pull/215`,
+    linkLabel: '#215 を見る',
+  },
+  {
+    label: 'アカウント & リスト',
+    text: 'リスト名の文字数制限を Unicode コードポイント数 1〜100 文字に統一（#217）。アカウント切替時の再サインイン問題も修復（#230）。',
+    href: `${repo}/pull/230`,
+    linkLabel: '#230 を見る',
+  },
+  {
+    label: '起動方式 & 上流追従',
+    text: 'node scripts/start.mjs（--migrate 対応）で pnpm 常駐プロセスを削減。本家 2026.10.0〜develop 相当の利用者向け修正にも追従（#363）。',
+    href: changes,
+    linkLabel: 'CHANGELOG を見る',
+  },
+];
+
+const wipItems = [
+  {
+    icon: Gamepad2,
+    status: 'Draft / 未マージ',
+    title: '麻雀（四麻）',
+    body: '同一サーバーの招待4人がルールに同意し、打牌・鳴き・リーチ・和了・流局・終局まで対局できる初期範囲の実装です。CPU・連合・ランキング・観戦・公開牌譜は対象外です。',
+    links: [{ label: '麻雀 #318', href: `${repo}/pull/318` }],
+  },
+  {
+    icon: BookOpen,
+    status: 'Draft / 未マージ',
+    title: 'Fukushu（学習・復習）',
+    body: '教材管理、FSRS による復習履歴、バックアップ・復元と、本人の Drive 経由での Anki（.apkg）取り込みをゲーム枠へ統合する取り組みです。',
+    links: [{ label: 'Fukushu #313', href: `${repo}/pull/313` }],
+  },
+  {
+    icon: MessagesSquare,
+    status: 'Open PR / 未マージ',
+    title: 'チャンネル連合',
+    body: '公開チャンネルを別の 9k サーバーから購読し、投稿と作者による削除を受け取る連合の試作です。リモートからの投稿や、チャンネル所有者による他人の投稿削除は対象外です。',
+    links: [{ label: 'チャンネル連合 #136', href: `${repo}/pull/136` }],
+  },
+  {
+    icon: Wallet,
+    status: 'Draft / 未マージ',
+    title: '課金・ウォレット・P2P 送金',
+    body: 'ウォレットの所有確認、サーバー課金の購入・更新・返金、ユーザー間の送金と受取設定を3つの PR に分けて開発中です。beta.25 には含まれません。',
+    links: [
+      { label: 'ウォレット #64', href: `${repo}/pull/64` },
+      { label: 'サーバー課金 #81', href: `${repo}/pull/81` },
+      { label: 'P2P 送金 #126', href: `${repo}/pull/126` },
+    ],
+  },
 ];
 ---
 <!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Misskey 9000 (9k) — いつものつながりに、次の工夫を。</title>
-<meta name="description" content="Misskey 9000（9k）は、Misskey から派生したオープンソースの分散型SNSソフトウェア。MCP・OAuth連携、Ed25519対応、アバターデコレーション連合から開発基盤まで。公開済み beta.4 の機能と開発の現在地をご紹介します。"/>
-<link rel="canonical" href="https://mk9k.a9z.dev/"/><link rel="icon" href="/favicon.ico" sizes="48x48"/>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<link rel="manifest" href="/site.webmanifest"/>
-<meta name="theme-color" content="#253bd3"/>
-<meta property="og:type" content="website"/><meta property="og:locale" content="ja_JP"/><meta property="og:site_name" content="Misskey 9000"/><meta property="og:title" content="Misskey 9000 — いつものつながりに、次の工夫を。"/><meta property="og:description" content="Misskey から派生した、オープンソースの分散型SNSソフトウェア。9k の機能と現在地。"/><meta property="og:url" content="https://mk9k.a9z.dev/"/><meta property="og:image" content="https://mk9k.a9z.dev/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/>
-</head>
-<body>
-<a class="skip" href="#main">本文へ移動</a>
-<header class="wrap"><a class="brand" href="/" aria-label="Misskey 9000 ホーム"><BrandMark class="brandmark" variant="wordmark" /></a><nav aria-label="メインナビゲーション"><a href="#features">できること</a><a href="#development">開発の現在地</a><a href="#upcoming">開発中</a><a class="nav-github" href={repo}>GitHub <ArrowUpRight class="icon" aria-hidden="true" /></a></nav></header>
-<main id="main">
-<section class="hero wrap" aria-labelledby="hero-title">
-<div class="hero-copy"><p class="eyebrow"><span class="dot"></span> A MISSKEY FORK, IN PROGRESS.</p><h1 id="hero-title">いつもの<br/>つながりに、<br/><span>次の工夫を。</span></h1><p class="lead">Misskey の楽しさを受け継いで、<br/>外部ツールとの連携も、サーバー同士の連合も。<br/>分散型 SNS ソフトウェア、<strong>Misskey 9000</strong>。</p><div class="actions"><a class="button primary" href="#start">9k をはじめる <ArrowUpRight class="icon" aria-hidden="true" /></a><a class="text-link" href="#features">特徴を知る <ArrowDown class="icon" aria-hidden="true" /></a></div><a class="release-pill" href={release}><span>PRE-RELEASE</span> 9000.0.0-beta.4 <ArrowUpRight class="icon" aria-hidden="true" /></a></div>
-<div class="hero-art" aria-hidden="true"><div class="orbit one"></div><div class="orbit two"></div><span class="art-label top">OPEN SOURCE / FEDERATED</span><BrandMark class="giant" /><ArrowUpRight class="hero-arrow" aria-hidden="true" /><Plus class="satellite a" aria-hidden="true" /><Asterisk class="satellite b" aria-hidden="true" /><span class="art-label bottom">SMALL IDEAS.<br/>MORE POSSIBILITIES.</span><span class="art-index">9000</span></div>
-</section>
-<div class="ticker" aria-hidden="true"><div>MISSKEY 9000 <Asterisk class="ticker-icon" aria-hidden="true" /> CONNECT, CREATE, MAKE IT YOURS. <Asterisk class="ticker-icon" aria-hidden="true" /> MISSKEY 9000 <Asterisk class="ticker-icon" aria-hidden="true" /> CONNECT, CREATE, MAKE IT YOURS.</div></div>
-<section class="intro wrap section"><p class="eyebrow">01 / ABOUT 9k</p><div><h2>Misskey を土台に。<br/>その先を、つくっていく。</h2><p>9k は、Misskey から派生したオープンソースの分散型 SNS ソフトウェアです。Misskey のノートやリアクション、デッキといった体験を土台に、MCP 連携や連合の改善、開発基盤の整理を進めています。</p><p>ひとつの SNS サービスの名前ではなく、サーバーを動かすためのソフトウェア。上流 Misskey と別に開発され、独自のバージョン番号でリリースしています。</p><a class="text-link" href="https://misskey-hub.net/ja/">Misskey と分散型 SNS について <ArrowUpRight class="icon" aria-hidden="true" /></a></div></section>
-<section class="features section" id="features"><div class="wrap"><div class="section-head"><div><p class="eyebrow">02 / CONNECT & FEDERATE</p><h2>連携も、連合も。<br/>Misskey の、その先へ。</h2></div><p class="section-note">公開済み beta.4 の主な機能。<br/>日々の体験から、サーバー間のやり取りまで。</p></div><div class="feature-grid">{features.map(([n,title,body,ref,Icon])=><article class="feature"><div class="feature-top"><span class="feature-number">{n}</span><Icon class="feature-icon" size={24} aria-hidden="true" /></div><h3>{title}</h3><p>{body}</p><a href={changes}>{ref} <ArrowUpRight class="icon" aria-hidden="true" /></a></article>)}</div><p class="small">beta.4 では、自分の返信・メンションを自分自身の MCP イベント購読から除外する <a href={`${repo}/pull/215`}>修正 #215</a> と、リスト名を Unicode コードポイント数の 1〜100 文字として扱う <a href={`${repo}/pull/217`}>修正 #217</a> も含まれます。通常の通知・Webhook や、ほかの受信者への MCP 配送は維持します。</p></div></section>
-<section class="permission wrap section"><div><p class="eyebrow">03 / YOUR CHOICE</p><h2>連携する権限も、<br/>自分で選ぶ。</h2><p>通常の OAuth でも、明示的な opt-in で権限を選択・追加できるように。MCP の同意画面では任意権限が最初は OFF になり、必要な範囲を選んで連携できます。</p><p class="small">MCP は既定で無効です。利用には enableMcp: true、HTTPS と正しい Host を維持するプロキシ、access:mcp と対象操作の権限が必要です。</p><a class="text-link" href={changes}>仕様と注意点を読む <ArrowUpRight class="icon" aria-hidden="true" /></a></div><figure><img src="/images/oauth-permission-selection.png" alt="連携権限の選択例。アカウント情報、ノート、リアクション、通知、MCP の各権限が OFF で表示されている。" width="720" height="650" loading="lazy"/><figcaption>公開リポジトリ収録の権限選択 UI サンプル。実アカウントへの接続はありません。</figcaption></figure></section>
-<section class="development section" id="development"><div class="wrap"><p class="eyebrow">04 / UNDER THE HOOD</p><div class="section-head"><h2>使う体験も、<br/>つくる仕組みも。</h2><p class="section-note">見えるところから、見えないところまで。<br/>上流との差分を、公開の記録で確かめられます。</p></div><div class="tech-grid"><article><span>FEATURE STRUCTURE</span><h3>機能ごとに、まとまる。</h3><p>API・モデル・サービス・画面・ジョブを feature 単位へ。ディレクトリ構造を見直し、依存関係の組み立てと責務を整理しています。</p></article><article><span>oRPC / VALIBOT</span><h3>契約から、型を導く。</h3><p>oRPC / Valibot の契約から API・misskey-js の型・ルーティング情報を導出。従来の再帰的な JSON Schema・SchemaType・ajv などを置き換え、API の互換性は維持しています。</p></article><article><span>VVI / LOCALIZATION</span><h3>翻訳を、テンプレートのそばに。</h3><p>クライアントの i18n に VVI を採用。コンポーネントや TypeScript の翻訳を、テンプレートや機能ごとに管理します。言語別 JavaScript コピーと移行済みの重複翻訳キーも整理しています。</p></article></div><p class="evidence">掲載内容は <a href={release}>公開済み beta.4</a> と、<a href={currentChanges}>同じタグの CHANGELOG（31f01db）</a> に基づきます。以後の develop や未マージの提案とは区別しています。</p></div></section>
-<section class="proposals section" id="upcoming" aria-labelledby="upcoming-title"><div class="wrap"><div class="section-head"><div><p class="eyebrow">05 / WORK IN PROGRESS</p><h2 id="upcoming-title">開発中の取り組みを、<br/>のぞいてみる。</h2></div><p class="section-note">ここからは未マージの公開 PR。<br/>beta.4 の提供済み機能には含まれません。</p></div><p class="proposal-intro">実装や検証を進めている取り組みを紹介します。仕様・採用・提供時期は未確定です。それぞれの PR で、現在の内容と議論を確認できます。</p><div class="proposals-grid"><article class="feature proposal"><div class="proposal-top"><Wallet size={24} aria-hidden="true" /><span>Draft / 未マージ</span></div><h3>課金・ウォレット・P2P 送金</h3><p>ウォレットの所有確認、サーバー課金の購入・更新・返金、ユーザー間の ERC20 送金と受取設定を扱う提案です。3つの PR に分けて開発されており、beta.4 では利用できません。</p><div class="proposal-links"><a href={`${repo}/pull/64`}>ウォレット #64 <ArrowUpRight class="icon" aria-hidden="true" /></a><a href={`${repo}/pull/81`}>サーバー課金 #81 <ArrowUpRight class="icon" aria-hidden="true" /></a><a href={`${repo}/pull/126`}>P2P 送金 #126 <ArrowUpRight class="icon" aria-hidden="true" /></a></div></article><article class="feature proposal"><div class="proposal-top"><MessagesSquare size={24} aria-hidden="true" /><span>Open PR / 未マージ</span></div><h3>チャンネルを、別の 9k へ。</h3><p>公開チャンネルを別の 9k サーバーから購読し、投稿と作者による削除を受け取る連合の試作です。リモートからの投稿や、チャンネル所有者による他人の投稿削除などは対象外です。</p><div class="proposal-links"><a href={`${repo}/pull/136`}>チャンネル連合 #136 <ArrowUpRight class="icon" aria-hidden="true" /></a></div></article><article class="feature proposal"><div class="proposal-top"><ShieldCheck size={24} aria-hidden="true" /><span>Draft / 未マージ</span></div><h3>重要な操作の本人確認を整理。</h3><p>重要なアカウント操作の本人確認を共通化し、独立したパスキー MFA、セッション管理、トークンの有効期限を扱う提案です。復旧コードの一回消費も別 PR で開発中。OIDC SSO はこの提案の対象外です。</p><div class="proposal-links"><a href={`${repo}/pull/188`}>認証の見直し #188 <ArrowUpRight class="icon" aria-hidden="true" /></a><a href={`${repo}/pull/146`}>復旧コード #146 <ArrowUpRight class="icon" aria-hidden="true" /></a></div></article></div><p class="small">PR の状態は2026年10月20日時点で確認しています。ここで紹介する機能の提供やリリース日を約束するものではありません。<a href={`${repo}/pulls`}>公開 PR 一覧を見る <ArrowUpRight class="icon" aria-hidden="true" /></a></p></div></section>
-<section class="start wrap section" id="start"><p class="eyebrow">06 / GET STARTED</p><h2>次の一歩を、<br/>ここから。</h2><p>まずはコードと変更点をのぞいてみる。<br/>自分のサーバーで試すなら、検証環境から。</p><div class="start-grid"><a href={repo}><span>EXPLORE</span><h3>GitHub で見る <ArrowUpRight class="card-arrow" aria-hidden="true" /></h3><p>ソースコード・Issue・開発への参加</p></a><a href={`${repo}/blob/9000.0.0-beta.4/CONTRIBUTING.md`}><span>BUILD & INSTALL</span><h3>導入・開発ガイド <ArrowUpRight class="card-arrow" aria-hidden="true" /></h3><p>beta.4 タグの手順と必要環境を確認</p></a></div><p class="small">beta.4 の開発環境指定は Node.js 26.4.0 / pnpm 12.11.2 です。SDK・Docker の配布状況は GitHub prerelease とは別です。導入時はリリースノートと利用するタグ・commit の手順を確認してください。既存サーバーの更新前には、データベース・設定・アップロードファイルのバックアップと、検証環境でのビルド・migration・起動確認が必要です。導入手順は <a href="https://misskey-hub.net/ja/docs/for-admin/install/">Misskey Hub</a> も参考に、9k 側の要件を優先してください。</p></section>
-</main><footer class="wrap"><a class="brand" href="/" aria-label="Misskey 9000 ホーム"><BrandMark class="brandmark" variant="wordmark" /></a><p>Built on Misskey. Open source, moving forward.</p><a href={repo}>Source / AGPL-3.0 <ArrowUpRight class="icon" aria-hidden="true" /></a></footer>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Misskey 9000 (9k) — いつものつながりに、次の工夫を。</title>
+    <meta
+      name="description"
+      content="Misskey 9000（9k）は、Misskey から派生したオープンソースの分散型SNSソフトウェア。MCP・OAuth連携、Ed25519対応、本人確認・セッション管理刷新、アバターデコレーション連合から開発基盤まで。公開済み 9000.0.0-beta.25 の機能と開発の現在地をご紹介します。"
+    />
+    <link rel="canonical" href="https://mk9k.a9z.dev/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#253bd3" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="Misskey 9000" />
+    <meta property="og:title" content="Misskey 9000 — いつものつながりに、次の工夫を。" />
+    <meta
+      property="og:description"
+      content="Misskey から派生した、オープンソースの分散型SNSソフトウェア。公開済み 9000.0.0-beta.25 の機能と開発の現在地。"
+    />
+    <meta property="og:url" content="https://mk9k.a9z.dev/" />
+    <meta property="og:image" content="https://mk9k.a9z.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ移動</a>
+
+    <header class="site-header">
+      <div class="edition-strip">
+        <div class="wrap edition-inner">
+          <span>MISSKEY 9000 // FEDERATED SNS SOFTWARE</span>
+          <span>PUBLISHED PRE-RELEASE: {tag}</span>
+        </div>
+      </div>
+      <div class="wrap header-bar">
+        <a class="brand" href="/" aria-label="Misskey 9000 ホーム">
+          <BrandMark class="brandmark" variant="wordmark" />
+        </a>
+        <nav aria-label="メインナビゲーション">
+          <a href="#features">できること</a>
+          <a href="#development">開発基盤</a>
+          <a href="#upcoming">開発中</a>
+          <a class="nav-github" href={repo}>
+            GitHub <ArrowUpRight class="icon" aria-hidden="true" />
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero-band" aria-labelledby="hero-title">
+        <div class="wrap hero">
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span class="dot" aria-hidden="true"></span>
+              A MISSKEY FORK, IN PROGRESS.
+            </p>
+            <h1 id="hero-title">
+              いつもの<br />
+              つながりに、<br />
+              <span>次の工夫を。</span>
+            </h1>
+            <p class="lead">
+              Misskey の楽しさを受け継いで、外部ツールとの連携も、サーバー同士の連合も、日々の安心も。分散型 SNS ソフトウェア、<strong>Misskey 9000</strong>。
+            </p>
+            <div class="actions">
+              <a class="button primary" href="#start">
+                9k をはじめる <ArrowUpRight class="icon" aria-hidden="true" />
+              </a>
+              <a class="button ghost" href="#features">
+                特徴を知る <ArrowDown class="icon" aria-hidden="true" />
+              </a>
+            </div>
+            <div class="hero-dossier">
+              <a class="release-pill" href={release}>
+                <span class="pill-badge">PRE-RELEASE</span>
+                <strong>{tag}</strong>
+                <ArrowUpRight class="icon" aria-hidden="true" />
+              </a>
+              <dl class="quick-ledger" aria-label="beta.25 の主な仕様">
+                <div>
+                  <dt>RUNTIME</dt>
+                  <dd>Node 24.22.3+ / 26.13.1</dd>
+                </div>
+                <div>
+                  <dt>PROTOCOL</dt>
+                  <dd>MCP・OAuth / Ed25519</dd>
+                </div>
+                <div>
+                  <dt>LICENSE</dt>
+                  <dd>AGPL-3.0</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-grid"></div>
+            <div class="orbit one"></div>
+            <div class="orbit two"></div>
+            <div class="orbit three"></div>
+            <span class="art-label top">OPEN SOURCE // FEDERATED</span>
+            <span class="art-tag">BETA.25</span>
+            <BrandMark class="giant" />
+            <ArrowUpRight class="hero-arrow" aria-hidden="true" />
+            <Plus class="satellite a" aria-hidden="true" />
+            <Asterisk class="satellite b" aria-hidden="true" />
+            <span class="art-label bottom">SMALL IDEAS.<br />MORE POSSIBILITIES.</span>
+            <span class="art-index">9000</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>MISSKEY 9000</span>
+          <Asterisk class="ticker-icon" aria-hidden="true" />
+          <span>9000.0.0-BETA.25</span>
+          <Asterisk class="ticker-icon" aria-hidden="true" />
+          <span>MCP + OAUTH / CIMD</span>
+          <Asterisk class="ticker-icon" aria-hidden="true" />
+          <span>ED25519 FEDERATION</span>
+          <Asterisk class="ticker-icon" aria-hidden="true" />
+          <span>PASSKEY MFA &amp; SESSIONS</span>
+          <Asterisk class="ticker-icon" aria-hidden="true" />
+          <span>CONNECT, CREATE, MAKE IT YOURS.</span>
+        </div>
+      </div>
+
+      <section class="intro-section section" aria-labelledby="about-title">
+        <div class="wrap intro-layout">
+          <div class="intro-aside">
+            <p class="eyebrow">01 / ABOUT 9k</p>
+            <dl class="colophon">
+              <div>
+                <dt>種別</dt>
+                <dd>分散型 SNS サーバーソフトウェア</dd>
+              </div>
+              <div>
+                <dt>公開タグ</dt>
+                <dd>{tag}</dd>
+              </div>
+              <div>
+                <dt>上流追従</dt>
+                <dd>Misskey 2026.10.0〜develop</dd>
+              </div>
+              <div>
+                <dt>NodeInfo</dt>
+                <dd>software: misskey（互換維持）</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="intro-body">
+            <h2 id="about-title">
+              Misskey を土台に。<br />
+              その先を、つくっていく。
+            </h2>
+            <p class="intro-lead">
+              9k は、Misskey から派生したオープンソースの分散型 SNS ソフトウェアです。Misskey のノートやリアクション、デッキといった体験を土台に、MCP 連携、連合の軽量化、セキュリティと開発基盤の整理を進めています。
+            </p>
+            <p>
+              ひとつの SNS サービスの名前ではなく、自分のサーバーを動かすためのソフトウェアです。上流 Misskey とは別に開発され、独自の SemVer（9000 系）でリリースしています。NodeInfo の software 名は引き続き misskey を維持しています。
+            </p>
+            <a class="text-link" href="https://misskey-hub.net/ja/">
+              Misskey と分散型 SNS について <ArrowUpRight class="icon" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="features section" id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">02 / PUBLISHED IN BETA.25</p>
+              <h2 id="features-title">
+                連携も、連合も、安心も。<br />
+                公開済み beta.25 の機能。
+              </h2>
+            </div>
+            <p class="section-note">
+              9000.0.0-beta.25 に収録済みの主な機能。<br />
+              日々の操作感から、プロトコルと認証基盤まで。
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            {features.map(([n, title, body, ref, Icon]) => (
+              <article class="feature">
+                <div class="feature-top">
+                  <span class="feature-number">{n}</span>
+                  <Icon class="feature-icon" size={24} aria-hidden="true" />
+                </div>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <a class="feature-ref" href={changes}>
+                  {ref} <ArrowUpRight class="icon" aria-hidden="true" />
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <div class="release-ledger" aria-label="beta.25 のその他の改善">
+            <div class="ledger-head">
+              <span>RELEASE NOTES // 9000.0.0-BETA.25</span>
+              <a href={changes}>
+                変更履歴をすべて見る <ArrowUpRight class="icon" aria-hidden="true" />
+              </a>
+            </div>
+            <div class="ledger-grid">
+              {beta25Notes.map((item) => (
+                <div class="ledger-item">
+                  <h3>{item.label}</h3>
+                  <p>{item.text}</p>
+                  <a href={item.href}>
+                    {item.linkLabel} <ArrowUpRight class="icon" aria-hidden="true" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="permission-section section" aria-labelledby="permission-title">
+        <div class="wrap permission">
+          <div class="permission-copy">
+            <p class="eyebrow">03 / YOUR CHOICE</p>
+            <h2 id="permission-title">
+              連携する権限も、<br />
+              自分で選ぶ。
+            </h2>
+            <p>
+              通常の OAuth でも、明示的な opt-in で権限を選択・追加できるようにしました。MCP の同意画面では任意権限が最初はすべて OFF で表示され、必要な範囲だけを選んで連携できます。
+            </p>
+            <div class="spec-box">
+              <p class="spec-title">MCP 有効化の前提条件（既定で無効）</p>
+              <ul>
+                <li>設定ファイルで <code>enableMcp: true</code> を明示的に有効化</li>
+                <li>HTTPS と正しい Host ヘッダーを維持するリバースプロキシ</li>
+                <li><code>access:mcp</code> と対象操作ごとの個別権限の付与</li>
+              </ul>
+            </div>
+            <a class="text-link" href={changes}>
+              仕様と注意点を読む <ArrowUpRight class="icon" aria-hidden="true" />
+            </a>
+          </div>
+
+          <figure class="specimen-frame">
+            <div class="specimen-bar" aria-hidden="true">
+              <span class="specimen-dots"><span></span><span></span><span></span></span>
+              <span class="specimen-label">UI SAMPLE // OAUTH CONSENT</span>
+            </div>
+            <img
+              src="/images/oauth-permission-selection.png"
+              alt="連携権限の選択例。アカウント情報、ノート、リアクション、通知、MCP の各権限が OFF で表示されている。"
+              width="720"
+              height="650"
+              loading="lazy"
+            />
+            <figcaption>
+              公開リポジトリ収録の権限選択 UI サンプル。実アカウントへの接続はありません。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="development section" id="development" aria-labelledby="development-title">
+        <div class="wrap">
+          <p class="eyebrow">04 / UNDER THE HOOD</p>
+          <div class="section-head">
+            <h2 id="development-title">
+              使う体験も、<br />
+              つくる仕組みも。
+            </h2>
+            <p class="section-note">
+              見えるところから、見えないところまで。<br />
+              上流との差分を、公開の記録で確かめられます。
+            </p>
+          </div>
+
+          <div class="tech-grid">
+            <article>
+              <span class="tech-tag">01 // FEATURE STRUCTURE</span>
+              <h3>機能ごとに、まとまる。</h3>
+              <p>
+                API・モデル・サービス・画面・ジョブを feature 単位へ整理。ディレクトリ構造を見直し、依存関係の組み立てと責務を明確にしています（#9・#14・#20）。
+              </p>
+            </article>
+            <article>
+              <span class="tech-tag">02 // oRPC / VALIBOT</span>
+              <h3>契約から、型を導く。</h3>
+              <p>
+                oRPC / Valibot の契約から API・misskey-js の型・ルーティング情報を導出。従来の再帰的な JSON Schema・SchemaType・ajv などを置き換え、API の互換性は維持しています（#9・#13）。
+              </p>
+            </article>
+            <article>
+              <span class="tech-tag">03 // VVI / LOCALIZATION</span>
+              <h3>翻訳を、テンプレートのそばに。</h3>
+              <p>
+                クライアントの i18n に VVI を採用し、翻訳をテンプレートや機能ごとに管理。旧 LocaleInliner と frontend-builder ワークスペースを削除し、ビルド構造を簡素化しました（#204・#258・#383）。
+              </p>
+            </article>
+          </div>
+
+          <div class="boundary-strip">
+            <p class="boundary-note">
+              <strong>未接続・試験段階の境界：</strong>
+              OIDC ログインは開発者向けの基盤段階でありログイン経路には未接続です（#109・#121・#131・#135）。WebAuthn Conditional Mediation も既存のログイン画面を置き換えない既定無効の試験部品です（#99）。
+            </p>
+            <p class="evidence">
+              掲載内容は <a href={release}>公開済み {tag}</a> と、<a href={currentChanges}>同じタグの CHANGELOG（9b563cd）</a> に基づきます。以後の develop や未マージの提案とは区別しています。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="proposals section" id="upcoming" aria-labelledby="upcoming-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">05 / WORK IN PROGRESS</p>
+              <h2 id="upcoming-title">
+                開発中の取り組みを、<br />
+                のぞいてみる。
+              </h2>
+            </div>
+            <p class="section-note">
+              ここからは未マージの公開 PR。<br />
+              beta.25 の提供済み機能には含まれません。
+            </p>
+          </div>
+
+          <p class="proposal-intro">
+            公開リポジトリで実装や検証を進めている取り組みを紹介します。いずれも仕様・採用・提供時期は未確定です。それぞれの PR で最新の内容と議論を確認できます。
+          </p>
+
+          <div class="proposals-grid">
+            {wipItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article class="wip-card">
+                  <div class="wip-top">
+                    <span class="wip-icon-wrap">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span class="wip-status">{item.status}</span>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <div class="proposal-links">
+                    {item.links.map((link) => (
+                      <a href={link.href}>
+                        {link.label} <ArrowUpRight class="icon" aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <p class="small wip-foot">
+            PR の状態は 2026 年 12 月 5 日時点で確認しています。ここで紹介する機能の提供やリリース日を約束するものではありません。
+            <a href={`${repo}/pulls`}>
+              公開 PR 一覧を見る <ArrowUpRight class="icon" aria-hidden="true" />
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section class="start section" id="start" aria-labelledby="start-title">
+        <div class="wrap">
+          <p class="eyebrow">06 / GET STARTED</p>
+          <div class="start-head">
+            <h2 id="start-title">
+              次の一歩を、<br />
+              ここから。
+            </h2>
+            <p class="start-lead">
+              まずはコードと変更点をのぞいてみる。<br />
+              自分のサーバーで試すなら、バックアップと検証環境から。
+            </p>
+          </div>
+
+          <div class="start-grid">
+            <a class="start-card dark" href={repo}>
+              <span class="start-eyebrow">EXPLORE</span>
+              <h3>
+                GitHub で見る <ArrowUpRight class="card-arrow" aria-hidden="true" />
+              </h3>
+              <p>ソースコード・Issue・公開 PR・開発への参加</p>
+            </a>
+            <a class="start-card cobalt" href={contributing}>
+              <span class="start-eyebrow">BUILD &amp; INSTALL</span>
+              <h3>
+                導入・開発ガイド <ArrowUpRight class="card-arrow" aria-hidden="true" />
+              </h3>
+              <p>{tag} タグの手順と必要環境を確認</p>
+            </a>
+          </div>
+
+          <div class="runtime-panel">
+            <dl class="runtime-grid">
+              <div>
+                <dt>最低動作 Node.js</dt>
+                <dd>24.22.3 / 26.13.1（v22 サポート終了）</dd>
+              </div>
+              <div>
+                <dt>開発環境・Docker 指定</dt>
+                <dd>Node.js 26.13.1 / pnpm 12.17.0（26.13.1-trixie）</dd>
+              </div>
+              <div>
+                <dt>起動コマンド</dt>
+                <dd><code>node scripts/start.mjs</code>（<code>--migrate</code> 対応 / <code>pnpm start</code> 維持）</dd>
+              </div>
+            </dl>
+            <p class="small">
+              SDK・Docker の配布状況は GitHub prerelease とは別です。更新前にはデータベース・設定・アップロードファイルのバックアップを取り、検証環境でビルド・migration・起動を確認してください。Sentry SDK v11 への更新に伴う設定変更など、詳細は <a href={release}>リリースノート</a> を参照してください。一般的な導入手順は <a href="https://misskey-hub.net/ja/docs/for-admin/install/">Misskey Hub</a> も参考に、9k 側の要件を優先してください。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="/" aria-label="Misskey 9000 ホーム">
+          <BrandMark class="brandmark" variant="wordmark" />
+        </a>
+        <p>Built on Misskey. Open source, moving forward.</p>
+        <a class="footer-source" href={repo}>
+          Source / AGPL-3.0 <ArrowUpRight class="icon" aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>
