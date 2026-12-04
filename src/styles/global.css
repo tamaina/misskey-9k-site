@@ -149,7 +149,7 @@ a {
 /* Header & Masthead */
 .site-header {
   background: var(--paper);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .edition-strip {
@@ -218,7 +218,7 @@ nav a:not(.nav-github):hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--paper-bright);
   padding: 9px 18px;
   border-radius: 999px;
@@ -258,7 +258,6 @@ nav a:not(.nav-github):hover {
     linear-gradient(to bottom, rgba(20, 38, 37, 0.045) 1px, transparent 1px),
     var(--paper);
   background-size: 40px 40px;
-  border-bottom: 2px solid var(--ink);
 }
 
 .hero {
@@ -316,23 +315,25 @@ h1 > span {
   font-size: 14px;
   font-weight: 800;
   border-radius: 4px;
-  border: 2px solid var(--ink);
+  border: 1px solid transparent;
 }
 
 .primary {
   color: var(--paper-bright);
   background: var(--blue);
-  border-color: var(--ink);
+  border-color: var(--blue);
 }
 
 .primary:hover {
   color: var(--paper-bright);
   background: var(--blue-deep);
+  border-color: var(--blue-deep);
 }
 
 .ghost {
   color: var(--ink);
   background: var(--paper-bright);
+  border-color: var(--ink);
 }
 
 .ghost:hover {
@@ -351,7 +352,6 @@ h1 > span {
 
 /* Hero Dossier */
 .hero-dossier {
-  border: 1.5px solid var(--ink);
   background: var(--paper-bright);
   border-radius: 6px;
   overflow: hidden;
@@ -366,7 +366,6 @@ h1 > span {
   text-decoration: none;
   font-family: var(--mono);
   font-size: 12px;
-  border-bottom: 1.5px solid var(--ink);
   background: var(--mint);
   color: var(--ink);
 }
@@ -430,7 +429,6 @@ h1 > span {
   aspect-ratio: 0.94;
   width: 100%;
   background: var(--blue);
-  border: 2px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
   color: var(--paper-bright);
@@ -576,7 +574,6 @@ h1 > span {
 .ticker {
   background: var(--ink);
   color: var(--paper-bright);
-  border-bottom: 2px solid var(--ink);
   padding-block: 14px;
   overflow: hidden;
 }
@@ -634,8 +631,7 @@ h1 > span {
 
 .colophon {
   margin: 0;
-  border-top: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-radius: 6px;
   background: var(--paper-bright);
 }
 
@@ -686,7 +682,6 @@ h1 > span {
 /* Section 02: Shipped Features */
 .features {
   background: var(--paper-alt);
-  border-block: 2px solid var(--ink);
 }
 
 .feature-grid {
@@ -700,7 +695,6 @@ h1 > span {
   flex-direction: column;
   padding: 32px;
   background: var(--paper-bright);
-  border: 2px solid var(--ink);
   border-radius: 6px;
 }
 
@@ -758,9 +752,8 @@ h1 > span {
 /* Beta.25 Release Ledger */
 .release-ledger {
   margin-top: 32px;
-  border: 2px solid var(--ink);
   border-radius: 6px;
-  background: var(--paper);
+  background: var(--paper-bright);
   overflow: hidden;
 }
 
@@ -846,8 +839,7 @@ h1 > span {
 }
 
 .spec-box {
-  border: 1.5px solid var(--ink);
-  border-left: 5px solid var(--blue);
+  border-left: 3px solid var(--blue);
   background: var(--paper-bright);
   padding: 18px 20px;
   border-radius: 4px;
@@ -871,7 +863,6 @@ h1 > span {
 
 .specimen-frame {
   margin: 0;
-  border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--paper-bright);
   overflow: hidden;
@@ -913,7 +904,7 @@ h1 > span {
   width: 100%;
   height: auto;
   display: block;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .specimen-frame figcaption {
@@ -921,7 +912,7 @@ h1 > span {
   line-height: 1.7;
   color: var(--muted);
   padding: 12px 16px;
-  background: var(--paper);
+  background: var(--paper-bright);
 }
 
 /* Section 04: Architecture / Under the Hood */
@@ -932,7 +923,6 @@ h1 > span {
     var(--ink);
   background-size: 44px 44px;
   color: var(--paper-bright);
-  border-block: 2px solid var(--ink);
 }
 
 .development a {
@@ -963,9 +953,8 @@ h1 > span {
 }
 
 .tech-grid article {
-  background: rgba(253, 252, 247, 0.04);
-  border: 1px solid rgba(219, 232, 168, 0.32);
-  border-top: 4px solid var(--mint);
+  background: rgba(253, 252, 247, 0.06);
+  border-top: 2px solid var(--mint);
   border-radius: 4px;
   padding: 26px;
 }
@@ -1020,7 +1009,6 @@ h1 > span {
 /* Section 05: Work in Progress (Unmerged PRs) */
 .proposals {
   background: var(--paper-alt);
-  border-bottom: 2px solid var(--ink);
 }
 
 .proposal-intro {
@@ -1042,7 +1030,6 @@ h1 > span {
   flex-direction: column;
   padding: 28px;
   background: var(--paper-bright);
-  border: 1.5px dashed var(--ink);
   border-radius: 6px;
 }
 
@@ -1063,7 +1050,6 @@ h1 > span {
   border-radius: 4px;
   background: var(--mint);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
 }
 
 .wip-status {
@@ -1073,8 +1059,7 @@ h1 > span {
   letter-spacing: 0.04em;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  background: var(--paper-alt);
   color: var(--ink);
 }
 
@@ -1156,7 +1141,6 @@ h1 > span {
   display: block;
   padding: 32px;
   text-decoration: none;
-  border: 2px solid var(--ink);
   border-radius: 6px;
 }
 
@@ -1168,7 +1152,6 @@ h1 > span {
 .start-card.dark:hover {
   background: var(--ink-soft);
   color: var(--paper-bright);
-  border-color: var(--blue);
 }
 
 .start-card.dark .start-eyebrow {
@@ -1213,7 +1196,6 @@ h1 > span {
 }
 
 .runtime-panel {
-  border: 1.5px solid var(--ink);
   border-radius: 6px;
   background: var(--paper-bright);
   padding: 24px;
@@ -1247,7 +1229,7 @@ h1 > span {
 /* Footer */
 .site-footer {
   background: var(--paper-alt);
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
   padding-block: 36px;
 }
 
@@ -1300,7 +1282,6 @@ h1 > span {
 .not-found-card {
   max-width: 680px;
   background: var(--paper-bright);
-  border: 2px solid var(--ink);
   border-radius: 8px;
   padding: 40px;
 }
@@ -1312,7 +1293,7 @@ h1 > span {
   gap: 16px;
   padding-bottom: 24px;
   margin-bottom: 28px;
-  border-bottom: 1.5px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Responsive Breakpoints */
