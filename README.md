@@ -19,7 +19,7 @@ The production output is `dist/`. The source is a purely static site with no run
 
 `wrangler.jsonc` is the source of truth. The Worker name is `misskey-9k-site`; its only custom domain is `mk9k.a9z.dev`. Authenticate with an already authorized Cloudflare account, then run `pnpm deploy`. No credentials belong in this repository. Do not change other Workers, DNS records or Misskey production worktrees.
 
-Git-based automatic deployment is deferred: Cloudflare Workers Builds requires an authorized repository connection and deployment build token. Configure a `main` production trigger with install `pnpm install --frozen-lockfile`, build `pnpm build`, deploy `pnpm exec wrangler deploy`. Do not create or broaden persistent credentials without the owner's approval.
+Git-based automatic deployment: Cloudflare Workers Builds is configured for this Worker (production branch `main`, build `pnpm run build`, deploy `npx wrangler deploy`; Previews are enabled with `npx wrangler preview`). Pushing to `main` deploys; pushes to other branches create Previews. These settings live in Cloudflare (Settings → Builds), not in `wrangler.jsonc`.
 
 ## Content and evidence
 
