@@ -1450,6 +1450,70 @@ h1 > span {
   }
 }
 
+/* Stable release accents */
+.pill-badge.stable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--blue);
+  color: var(--paper-bright);
+}
+
+.pill-badge.stable::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: stable-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes stable-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+.release-date {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.release-date span:first-child {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--signal);
+}
+
+.intro-body p.intro-stable {
+  padding-left: 14px;
+  border-left: 3px solid var(--signal);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.footer-note {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

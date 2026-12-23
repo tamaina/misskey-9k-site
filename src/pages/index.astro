@@ -17,8 +17,8 @@ import {
 } from '@lucide/astro';
 
 const repo = 'https://github.com/tamaina/misskey-a';
-const tag = '9000.0.0-beta.25';
-const tagSha = '9b563cdc19567ccd7693e3d26b9e68d791c8b03b';
+const tag = '9000.0.1';
+const tagSha = 'e93e70574432e5ae5e985043c53ce606501112c3';
 const release = `${repo}/releases/tag/${tag}`;
 const changes = `${repo}/blob/${tag}/CHANGELOG.md`;
 const currentChanges = `${repo}/blob/${tagSha}/CHANGELOG.md`;
@@ -28,7 +28,7 @@ const features = [
   [
     '01',
     'MCP で、外部ツールとつながる。',
-    '管理者が有効化すると、トークン権限に沿って API を検出・呼び出し。権限別ツール分割（#246）と説明の簡潔化（#252）でトークン消費を抑え、通知・受信チャット購読（#222）や永続送信キューにも対応します。',
+    '管理者が有効化すると、トークン権限に沿って API を検出・呼び出し。権限別ツール分割（#246）と説明の簡潔化（#252）、通知・受信チャット購読（#222）、永続送信キューに対応します。9000.0.1 では tools/list が cacheScope・ttlMs を返すようになりました。',
     'MCP / OAuth・CIMD',
     Plug,
   ],
@@ -55,24 +55,24 @@ const features = [
   ],
 ];
 
-const beta25Notes = [
+const releaseNotes = [
+  {
+    label: '初の正式版',
+    text: '9000.0.0 は beta.28 をもとにした最初の正式版。本家 develop（d3febd0758）に追従し、麻雀など未マージの機能は含みません（#398）。',
+    href: `${repo}/releases/tag/9000.0.0`,
+    linkLabel: '9000.0.0 を見る',
+  },
+  {
+    label: 'パッチ 9000.0.1',
+    text: 'MCP の tools/list が cacheScope と ttlMs を返すようになり、MCP 2026-07-28 仕様の新しいクライアントから接続できるようになりました。',
+    href: changes,
+    linkLabel: 'CHANGELOG を見る',
+  },
   {
     label: 'MCP & 購読精度',
     text: '自分の返信・メンションを自身の MCP イベント購読から除外（#215）。解除・期限切れ購読が上限に残り続ける問題も修正（#239）。',
     href: `${repo}/pull/215`,
     linkLabel: '#215 を見る',
-  },
-  {
-    label: 'アカウント & リスト',
-    text: 'リスト名の文字数制限を Unicode コードポイント数 1〜100 文字に統一（#217）。アカウント切替時の再サインイン問題も修復（#230）。',
-    href: `${repo}/pull/230`,
-    linkLabel: '#230 を見る',
-  },
-  {
-    label: '起動方式 & 上流追従',
-    text: 'node scripts/start.mjs（--migrate 対応）で pnpm 常駐プロセスを削減。本家 2026.10.0〜develop 相当の利用者向け修正にも追従（#363）。',
-    href: changes,
-    linkLabel: 'CHANGELOG を見る',
   },
 ];
 
@@ -102,7 +102,7 @@ const wipItems = [
     icon: Wallet,
     status: 'Draft / 未マージ',
     title: '課金・ウォレット・P2P 送金',
-    body: 'ウォレットの所有確認、サーバー課金の購入・更新・返金、ユーザー間の送金と受取設定を3つの PR に分けて開発中です。beta.25 には含まれません。',
+    body: 'ウォレットの所有確認、サーバー課金の購入・更新・返金、ユーザー間の送金と受取設定を3つの PR に分けて開発中です。9000.0.0 には含まれません。',
     links: [
       { label: 'ウォレット #64', href: `${repo}/pull/64` },
       { label: 'サーバー課金 #81', href: `${repo}/pull/81` },
@@ -119,7 +119,7 @@ const wipItems = [
     <title>Misskey 9000 (9k) — いつものつながりに、次の工夫を。</title>
     <meta
       name="description"
-      content="Misskey 9000（9k）は、Misskey から派生したオープンソースの分散型SNSソフトウェア。MCP・OAuth連携、Ed25519対応、本人確認・セッション管理刷新、アバターデコレーション連合から開発基盤まで。公開済み 9000.0.0-beta.25 の機能と開発の現在地をご紹介します。"
+      content="Misskey 9000（9k）は、Misskey から派生したオープンソースの分散型SNSソフトウェア。MCP・OAuth連携、Ed25519対応、本人確認・セッション管理刷新、アバターデコレーション連合から開発基盤まで。公開済み 9000.0.1 の機能と開発の現在地をご紹介します。"
     />
     <link rel="canonical" href="https://mk9k.a9z.dev/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -133,7 +133,7 @@ const wipItems = [
     <meta property="og:title" content="Misskey 9000 — いつものつながりに、次の工夫を。" />
     <meta
       property="og:description"
-      content="Misskey から派生した、オープンソースの分散型SNSソフトウェア。公開済み 9000.0.0-beta.25 の機能と開発の現在地。"
+      content="Misskey から派生した、オープンソースの分散型SNSソフトウェア。公開済み 9000.0.1 の機能と開発の現在地。"
     />
     <meta property="og:url" content="https://mk9k.a9z.dev/" />
     <meta property="og:image" content="https://mk9k.a9z.dev/og.png" />
@@ -148,7 +148,7 @@ const wipItems = [
       <div class="edition-strip">
         <div class="wrap edition-inner">
           <span>MISSKEY 9000 // FEDERATED SNS SOFTWARE</span>
-          <span>PUBLISHED PRE-RELEASE: {tag}</span>
+          <span>STABLE RELEASE: {tag}</span>
         </div>
       </div>
       <div class="wrap header-bar">
@@ -172,7 +172,7 @@ const wipItems = [
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="dot" aria-hidden="true"></span>
-              A MISSKEY FORK, IN PROGRESS.
+              A MISSKEY FORK, NOW STABLE.
             </p>
             <h1 id="hero-title">
               いつもの<br />
@@ -192,14 +192,15 @@ const wipItems = [
             </div>
             <div class="hero-dossier">
               <a class="release-pill" href={release}>
-                <span class="pill-badge">PRE-RELEASE</span>
+                <span class="pill-badge stable">STABLE</span>
                 <strong>{tag}</strong>
                 <ArrowUpRight class="icon" aria-hidden="true" />
               </a>
-              <dl class="quick-ledger" aria-label="beta.25 の主な仕様">
+              <p class="release-date"><span>RELEASED</span> 2026.12.23 <span>·</span> 9000.0.0 → 9000.0.1</p>
+              <dl class="quick-ledger" aria-label="9000.0.1 の主な仕様">
                 <div>
                   <dt>RUNTIME</dt>
-                  <dd>Node 24.22.3+ / 26.13.1</dd>
+                  <dd>Node 24.24.0+ / 26.15.1</dd>
                 </div>
                 <div>
                   <dt>PROTOCOL</dt>
@@ -219,7 +220,7 @@ const wipItems = [
             <div class="orbit two"></div>
             <div class="orbit three"></div>
             <span class="art-label top">OPEN SOURCE // FEDERATED</span>
-            <span class="art-tag">BETA.25</span>
+            <span class="art-tag">STABLE</span>
             <BrandMark class="giant" />
             <ArrowUpRight class="hero-arrow" aria-hidden="true" />
             <Plus class="satellite a" aria-hidden="true" />
@@ -234,7 +235,7 @@ const wipItems = [
         <div class="ticker-track">
           <span>MISSKEY 9000</span>
           <Asterisk class="ticker-icon" aria-hidden="true" />
-          <span>9000.0.0-BETA.25</span>
+          <span>9000.0.1 STABLE</span>
           <Asterisk class="ticker-icon" aria-hidden="true" />
           <span>MCP + OAUTH / CIMD</span>
           <Asterisk class="ticker-icon" aria-hidden="true" />
@@ -277,6 +278,9 @@ const wipItems = [
             <p class="intro-lead">
               9k は、Misskey から派生したオープンソースの分散型 SNS ソフトウェアです。Misskey のノートやリアクション、デッキといった体験を土台に、MCP 連携、連合の軽量化、セキュリティと開発基盤の整理を進めています。
             </p>
+            <p class="intro-stable">
+              2026 年 12 月 23 日、最初の正式版 <strong>9000.0.0</strong> とパッチ <strong>9000.0.1</strong> を公開しました。
+            </p>
             <p>
               ひとつの SNS サービスの名前ではなく、自分のサーバーを動かすためのソフトウェアです。上流 Misskey とは別に開発され、独自の SemVer（9000 系）でリリースしています。NodeInfo の software 名は引き続き misskey を維持しています。
             </p>
@@ -291,14 +295,14 @@ const wipItems = [
         <div class="wrap">
           <div class="section-head">
             <div>
-              <p class="eyebrow">02 / PUBLISHED IN BETA.25</p>
+              <p class="eyebrow">02 / PUBLISHED IN 9000.0.0</p>
               <h2 id="features-title">
                 連携も、連合も、安心も。<br />
-                公開済み beta.25 の機能。
+                公開済み 9000.0.0 の機能。
               </h2>
             </div>
             <p class="section-note">
-              9000.0.0-beta.25 に収録済みの主な機能。<br />
+              9000.0.0（とパッチ 9000.0.1）に収録済みの主な機能。<br />
               日々の操作感から、プロトコルと認証基盤まで。
             </p>
           </div>
@@ -319,15 +323,15 @@ const wipItems = [
             ))}
           </div>
 
-          <div class="release-ledger" aria-label="beta.25 のその他の改善">
+          <div class="release-ledger" aria-label="9000.0.0 / 9000.0.1 のその他の改善">
             <div class="ledger-head">
-              <span>RELEASE NOTES // 9000.0.0-BETA.25</span>
+              <span>RELEASE NOTES // 9000.0.1</span>
               <a href={changes}>
                 変更履歴をすべて見る <ArrowUpRight class="icon" aria-hidden="true" />
               </a>
             </div>
             <div class="ledger-grid">
-              {beta25Notes.map((item) => (
+              {releaseNotes.map((item) => (
                 <div class="ledger-item">
                   <h3>{item.label}</h3>
                   <p>{item.text}</p>
@@ -428,7 +432,7 @@ const wipItems = [
               OIDC ログインは開発者向けの基盤段階でありログイン経路には未接続です（#109・#121・#131・#135）。WebAuthn Conditional Mediation も既存のログイン画面を置き換えない既定無効の試験部品です（#99）。
             </p>
             <p class="evidence">
-              掲載内容は <a href={release}>公開済み {tag}</a> と、<a href={currentChanges}>同じタグの CHANGELOG（9b563cd）</a> に基づきます。以後の develop や未マージの提案とは区別しています。
+              掲載内容は <a href={release}>公開済み {tag}</a> と、<a href={currentChanges}>同じタグの CHANGELOG（e93e705）</a> に基づきます。以後の develop や未マージの提案とは区別しています。
             </p>
           </div>
         </div>
@@ -446,7 +450,7 @@ const wipItems = [
             </div>
             <p class="section-note">
               ここからは未マージの公開 PR。<br />
-              beta.25 の提供済み機能には含まれません。
+              9000.0.1 の提供済み機能には含まれません。
             </p>
           </div>
 
@@ -480,7 +484,7 @@ const wipItems = [
           </div>
 
           <p class="small wip-foot">
-            PR の状態は 2026 年 12 月 5 日時点で確認しています。ここで紹介する機能の提供やリリース日を約束するものではありません。
+            PR の状態は 2026 年 12 月 23 日時点で確認しています。ここで紹介する機能の提供やリリース日を約束するものではありません。
             <a href={`${repo}/pulls`}>
               公開 PR 一覧を見る <ArrowUpRight class="icon" aria-hidden="true" />
             </a>
@@ -523,11 +527,11 @@ const wipItems = [
             <dl class="runtime-grid">
               <div>
                 <dt>最低動作 Node.js</dt>
-                <dd>24.22.3 / 26.13.1（v22 サポート終了）</dd>
+                <dd>24.24.0 / 26.15.1（v22 サポート終了）</dd>
               </div>
               <div>
                 <dt>開発環境・Docker 指定</dt>
-                <dd>Node.js 26.13.1 / pnpm 12.17.0（26.13.1-trixie）</dd>
+                <dd>Node.js 26.15.1 / pnpm 12.28.0（26.15.1-trixie）</dd>
               </div>
               <div>
                 <dt>起動コマンド</dt>
@@ -547,7 +551,7 @@ const wipItems = [
         <a class="brand" href="/" aria-label="Misskey 9000 ホーム">
           <BrandMark class="brandmark" variant="wordmark" />
         </a>
-        <p>Built on Misskey. Open source, moving forward.</p>
+        <p>Built on Misskey. Open source, moving forward.<br /><span class="footer-note">Updated 2026.12.23 with Hermes 🪽</span></p>
         <a class="footer-source" href={repo}>
           Source / AGPL-3.0 <ArrowUpRight class="icon" aria-hidden="true" />
         </a>
